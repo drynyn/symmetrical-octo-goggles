@@ -26,7 +26,7 @@ main{max-width:1250px;margin:auto;padding:18px}.layout{display:grid;grid-templat
 </aside>
 <div class="workspace">
 <div class="panel"><div class="toolbar"><strong>2D room layout</strong><div class="actions"><button class="btn" id="clearFloor">Clear this floor</button><button class="btn primary" id="show3d">View 3D home ↓</button></div></div><div class="grid-wrap"><div class="floor-grid" id="grid"></div></div><div class="legend"><span><i class="dot" style="background:#8bb8ed"></i>Room</span><span><i class="dot" style="background:#29965b"></i>Hub</span><span><i class="dot" style="background:#d49a22"></i>Booster</span><span><i class="dot" style="background:#d45b5b"></i>Problem</span></div><div class="status" id="status">Select an item to edit it. Changes are saved in this browser.</div></div>
-<div class="panel"><div class="toolbar"><strong>3D home view</strong><span class="muted">Simplified dollhouse view</span></div><div class="three-wrap"><div class="dollhouse" id="dollhouse"><div class="empty">Add rooms to see your home.</div></div></div><p class="hint">This is a simple visual overview, not a measured architectural model. Switch floors to view each level.</p></div>
+<div class="panel"><div class="toolbar"><strong>3D home view</strong><span class="muted">Simplified dollhouse view</span></div><div class="three-wrap"><svg class="dollhouse iso-scene" id="dollhouse" viewBox="0 0 900 540" role="img" aria-label="Isometric 3D view of the home floor plan" preserveAspectRatio="xMidYMid meet"></svg></div><p class="hint">This is a simple visual overview, not a measured architectural model. Switch floors to view each level.</p></div>
 </div></div>
 </main>
 <script>
