@@ -44,7 +44,7 @@ tabs.innerHTML='';for(let f=0;f<floors;f++){const b=document.createElement('butt
 grid.innerHTML='';for(let i=0;i<96;i++){const c=document.createElement('div');c.className='cell';c.dataset.cell=i;c.style.gridColumn=String((i%12)+1);c.style.gridRow=String(Math.floor(i/12)+1);grid.append(c)}
 const signalData=calculateSignal(activeFloor);if(signalVisible)renderSignalOverlay(signalData);
 const shown=items.filter(x=>x.floor===activeFloor&&!x.attachedRoomId);
-shown.forEach(x=>{const el=document.createElement('div');el.className='room'+(selected===x.id?' selected':'');el.dataset.material=x.material||'brick';el.dataset.kind=kind(x.name);el.style.gridColumn=(x.x+1)+' / span '+x.w;el.style.gridRow=(x.y+1)+' / span '+x.h;el.draggable=true;const roomContents=kind(x.name)==='room'?items.filter(p=>p.attachedRoomId===x.id):[];const roomProblems=roomContents.filter(p=>kind(p.name)==='issue');const roomDevices=roomContents.filter(p=>['hub','booster'].includes(kind(p.name)));el.innerHTML=kind(x.name)==='issue'?'<div></div>':'<div>'+escapeHtml(x.name)+'<small>'+((x.w*2)+' × '+(x.h*2)+' m approx.')+'</small>'+(roomDevices.length?'<small class="device-tags">'+roomDevices.map(p=>kind(p.name)==='hub'?'HUB':(signalData.activeBoosters&&signalData.activeBoosters.has(p.id)?'BOOSTER · RELAYING':'BOOSTER · NO INPUT')).join(' · ')+'</small>':'')+(roomProblems.length?'<small class="problem-tags">'+roomProblems.map(p=>'<span data-problem-id="'+p.id+'">'+escapeHtml(p.name)+'</span>').join(' · ')+'</small>':'')+'</div>';if(kind(x.name)==='room'&&signalVisible){const fill=document.createElement('div');fill.className='signal-fill';fill.style.setProperty('--rw',x.w);fill.style.setProperty('--rh',x.h);for(let yy=x.y;yy<x.y+x.h;yy++)for(let xx=x.x;xx<x.x+x.w;xx++){const tile=document.createElement('span'),v=signalData[yy*12+xx];tile.style.background=Number.isFinite(v)&&v>0?signalColour(v):'#d7dce355';tile.title=Number.isFinite(v)&&v>0?'Estimated signal '+Math.round(v)+'%':'No usable signal';fill.append(tile)}el.prepend(fill)}roomContents.forEach(p=>{const tag=el.querySelector('[data-problem-id="'+p.id+'"]');if(tag)tag.onclick=ev=>{ev.stopPropagation();selected=p.id;pending=null;render()}});el.onclick=e=>{e.stopPropagation();if(pending&&['issue','hub','booster'].includes(kind(pending))&&kind(x.name)==='room'){const attached={id:nextId++,name:pending,x:Math.floor(x.x+x.w/2),y:Math.floor(x.y+x.h/2),w:1,h:1,floor:activeFloor,material:x.material,attachedRoomId:x.id};items.push(attached);selected=attached.id;pending=null;save();render();return}selected=x.id;pending=null;render()};el.ondragstart=e=>{e.dataTransfer.setData('text/plain',String(x.id))};el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();const id=Number(e.dataTransfer.getData('text/plain'));const target=items.find(z=>z.id===id);if(target){target.x=x.x;target.y=x.y;selected=id;save();render()}};grid.append(el)});
+shown.forEach(x=>{const el=document.createElement('div');el.className='room'+(selected===x.id?' selected':'');el.dataset.material=x.material||'brick';el.dataset.kind=kind(x.name);el.style.gridColumn=(x.x+1)+' / span '+x.w;el.style.gridRow=(x.y+1)+' / span '+x.h;el.draggable=true;const roomContents=kind(x.name)==='room'?items.filter(p=>p.attachedRoomId===x.id):[];const roomProblems=roomContents.filter(p=>kind(p.name)==='issue');const roomDevices=roomContents.filter(p=>['hub','booster'].includes(kind(p.name)));el.innerHTML=kind(x.name)==='issue'?'<div></div>':'<div>'+escapeHtml(x.name)+'<small>'+((x.w*2)+' × '+(x.h*2)+' m approx.')+'</small>'+(roomDevices.length?'<small class="device-tags">'+roomDevices.map(p=>kind(p.name)==='hub'?'HUB':(signalData.activeBoosters&&signalData.activeBoosters.has(p.id)?'BOOSTER · RELAYING ('+Math.round(signalData.boosterLevels.get(p.id)||0)+'%)':'BOOSTER · NO INPUT ('+Math.round(signalData.boosterLevels.get(p.id)||0)+'%)')).join(' · ')+'</small>':'')+(roomProblems.length?'<small class="problem-tags">'+roomProblems.map(p=>'<span data-problem-id="'+p.id+'">'+escapeHtml(p.name)+'</span>').join(' · ')+'</small>':'')+'</div>';if(kind(x.name)==='room'&&signalVisible){const fill=document.createElement('div');fill.className='signal-fill';fill.style.setProperty('--rw',x.w);fill.style.setProperty('--rh',x.h);for(let yy=x.y;yy<x.y+x.h;yy++)for(let xx=x.x;xx<x.x+x.w;xx++){const tile=document.createElement('span'),v=signalData[yy*12+xx];tile.style.background=Number.isFinite(v)&&v>0?signalColour(v):'#d7dce355';tile.title=Number.isFinite(v)&&v>0?'Estimated signal '+Math.round(v)+'%':'No usable signal';fill.append(tile)}el.prepend(fill)}roomContents.forEach(p=>{const tag=el.querySelector('[data-problem-id="'+p.id+'"]');if(tag)tag.onclick=ev=>{ev.stopPropagation();selected=p.id;pending=null;render()}});el.onclick=e=>{e.stopPropagation();if(pending&&['issue','hub','booster'].includes(kind(pending))&&kind(x.name)==='room'){const attached={id:nextId++,name:pending,x:Math.floor(x.x+x.w/2),y:Math.floor(x.y+x.h/2),w:1,h:1,floor:activeFloor,material:x.material,attachedRoomId:x.id};items.push(attached);selected=attached.id;pending=null;save();render();return}selected=x.id;pending=null;render()};el.ondragstart=e=>{e.dataTransfer.setData('text/plain',String(x.id))};el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.preventDefault();const id=Number(e.dataTransfer.getData('text/plain'));const target=items.find(z=>z.id===id);if(target){target.x=x.x;target.y=x.y;selected=id;save();render()}};grid.append(el)});
 renderWalls(shown);
 let dragStart=null,dragEnd=null,preview=null;
 grid.onpointerdown=e=>{if(!pending||e.button!==0||e.target.closest('.room'))return;const p=gridPoint(e.clientX,e.clientY);if(!p)return;dragStart=p;dragEnd=p;grid.setPointerCapture(e.pointerId);if(kind(pending)==='room'){preview=document.createElement('div');preview.className='placement-preview';grid.append(preview);updatePreview()}};
@@ -67,33 +67,42 @@ function calculateSignal(floor){
  const wallLoss=(x1,y1,x2,y2)=>{
   const a=roomAt(x1,y1),b=roomAt(x2,y2);
   if(!a||!b||a.id===b.id)return 0;
-  const mat=m=>m==='stone'?32:m==='light'?9:19;
-  return Math.max(mat(a.material),mat(b.material));
+  const loss=m=>m==='stone'?30:m==='light'?8:18;
+  return Math.max(loss(a.material),loss(b.material));
  };
- const spread=(source,initial)=>{
+ const spread=source=>{
   const values=Array(96).fill(-Infinity),queue=[];
-  const sx=Math.max(0,Math.min(11,source.x)),sy=Math.max(0,Math.min(7,source.y));
-  values[sy*12+sx]=initial;queue.push({x:sx,y:sy,v:initial});
+  const sx=Math.max(0,Math.min(11,Math.floor(source.x))),sy=Math.max(0,Math.min(7,Math.floor(source.y)));
+  values[sy*12+sx]=source.v;queue.push({x:sx,y:sy,v:source.v});
+  const dirs=[[-1,0,10],[1,0,10],[0,-1,10],[0,1,10],[-1,-1,14],[-1,1,14],[1,-1,14],[1,1,14]];
   while(queue.length){
-   queue.sort((a,b)=>b.v-a.v);const cur=queue.shift(),idx=cur.y*12+cur.x;
+   queue.sort((a,b)=>b.v-a.v);
+   const cur=queue.shift(),idx=cur.y*12+cur.x;
    if(cur.v<values[idx])continue;
-   [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{
+   dirs.forEach(([dx,dy,stepLoss])=>{
     const nx=cur.x+dx,ny=cur.y+dy;if(nx<0||nx>11||ny<0||ny>7)return;
-    const nv=cur.v-8-wallLoss(cur.x,cur.y,nx,ny),ni=ny*12+nx;
+    const nv=cur.v-stepLoss-wallLoss(cur.x,cur.y,nx,ny),ni=ny*12+nx;
     if(nv>0&&nv>values[ni]){values[ni]=nv;queue.push({x:nx,y:ny,v:nv})}
    });
   }
   return values;
  };
- let sources=hubs.map(h=>({x:h.x,y:h.y,v:100})),active=new Set(),combined=Array(96).fill(-Infinity);
+ const sources=hubs.map(h=>({x:h.x,y:h.y,v:100}));
+ let combined=Array(96).fill(-Infinity),active=new Set(),levels=new Map();
  for(let pass=0;pass<=boosters.length;pass++){
   combined=Array(96).fill(-Infinity);
-  sources.forEach(s=>{const a=spread(s,s.v);a.forEach((v,i)=>{if(v>combined[i])combined[i]=v})});
+  sources.forEach(s=>spread(s).forEach((v,i)=>{if(v>combined[i])combined[i]=v}));
   let added=false;
-  boosters.forEach(b=>{if(active.has(b.id))return;const idx=b.y*12+b.x;if(combined[idx]>=35){active.add(b.id);sources.push({x:b.x,y:b.y,v:combined[idx]});added=true}});
+  boosters.forEach(b=>{
+   if(active.has(b.id))return;
+   const idx=Math.max(0,Math.min(7,Math.floor(b.y)))*12+Math.max(0,Math.min(11,Math.floor(b.x)));
+   const received=combined[idx];
+   if(received>=30){active.add(b.id);levels.set(b.id,received);sources.push({x:b.x,y:b.y,v:received});added=true}
+   else levels.set(b.id,Number.isFinite(received)?Math.max(0,received):0);
+  });
   if(!added)break;
  }
- combined.activeBoosters=active;
+ combined.activeBoosters=active;combined.boosterLevels=levels;
  return combined;
 }
 function renderSignalOverlay(values){
